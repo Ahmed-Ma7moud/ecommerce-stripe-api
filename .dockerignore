@@ -1,0 +1,30 @@
+# Git
+.git
+.gitignore
+
+# Node dependencies (installed inside the container)
+node_modules
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
+
+# Build output (rebuild inside Docker)
+dist
+
+# Env & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Tests & docs (usually not needed in runtime images)
+test
+tests
+*.spec.ts
+README.md
+
+# OS / editor junk
+.DS_Store
+.idea
+.vscode
+*.swp

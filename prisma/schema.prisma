@@ -1,0 +1,139 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id               String   @id @default(uuid())
+  email            String   @unique
+  password         String
+  name             String?
+  role             Role     @default(user)
+  stripeCustomerId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  cart        Cart?
+  orders      Order[]
+  products    Product[]              @relation("SellerProducts")
+  deliverySub DeliverySubscription[]
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  sellerId    String
+  name        String
+  description String?
+  price       Decimal  @db.Decimal(10, 2)
+  quantity    Int
+  createdAt   DateTime @default(now())
+
+  seller    User       @relation("SellerProducts", fields: [sellerId], references: [id])
+  cartItems CartItem[]
+}
+
+model Cart {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  locked    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user  User       @relation(fields: [userId], references: [id])
+  items CartItem[]
+}
+
+model CartItem {
+  id        String @id @default(uuid())
+  cartId    String
+  productId String
+  quantity  Int
+
+  cart    Cart    @relation(fields: [cartId], references: [id])
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+}
+
+model Order {
+  id        String      @id @default(uuid())
+  userId    String
+  amount    Decimal     @db.Decimal(10, 2)
+  currency  String      @default("usd")
+  status    OrderStatus @default(pending)
+  createdAt DateTime    @default(now())
+
+  user    User        @relation(fields: [userId], references: [id])
+  items   OrderItem[]
+  payment Payment?
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  productId String
+  name      String
+  quantity  Int
+  price     Decimal @db.Decimal(10, 2)
+
+  order Order @relation(fields: [orderId], references: [id])
+}
+
+model Payment {
+  id        String        @id @default(uuid())
+  orderId   String        @unique
+  amount    Decimal       @db.Decimal(10, 2)
+  status    PaymentStatus
+  createdAt DateTime      @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+}
+
+model DeliverySubscription {
+  id        String             @id @default(uuid())
+  userId    String
+  type      SubscriptionType
+  price     Decimal            @db.Decimal(10, 2)
+  status    SubscriptionStatus @default(inactive)
+  expiresAt DateTime           @default(now())
+  createdAt DateTime           @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+enum Role {
+  user
+  admin
+}
+
+enum SubscriptionType {
+  monthly
+  yearly
+}
+
+enum PaymentStatus {
+  success
+  failed
+  expired
+}
+
+enum OrderStatus {
+  pending
+  paid
+  failed
+  refund
+}
+
+enum SubscriptionStatus {
+  active
+  inactive
+  cancelled
+}
