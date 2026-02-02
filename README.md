@@ -32,6 +32,7 @@ A comprehensive NestJS-based e-commerce API with Stripe payment integration, fea
 - Node.js 20+
 - PostgreSQL 16+
 - Stripe account with API keys
+- Nest CLI globally installed (`npm install -g @nestjs/cli`)
 
 ## Installation
 
@@ -48,7 +49,7 @@ Create a `.env` file in the root directory:
 PORT=3000
 
 # Database
-DATABASE_URL=postgresql://user:password@localhost:5432/ecommerce
+DATABASE_URL=postgresql://postgres:your_password@localhost:5432/ecommerce
 
 # JWT
 JWT_SECRET=your-secret-key-here
@@ -79,7 +80,28 @@ npm run start:dev
 # Production
 npm run build
 npm run start:prod
+# visit http://localhost:3000
 ```
+
+## Docker Deployment
+
+````bash
+# change the DATABASE_URL in .env for Docker
+DATABASE_URL=postgresql://postgres:postgres@db:5432/ecommerce
+
+```bash
+# Build and run with Docker Compose
+docker compose up --build
+# visit http://localhost:3000
+
+# This will start:
+# - NestJS API on port 3000
+# - PostgreSQL on port 5432
+# - Stripe CLI for webhook forwarding
+````
+
+## Postman Collection
+Link to Postman collection for testing the API: [E-Commerce Stripe API.postman_collection.json](https://documenter.getpostman.com/view/39265359/2sBXc7K4Yp)
 
 ## API Endpoints
 
@@ -117,18 +139,6 @@ npm run start:prod
 ### Stripe Webhooks
 
 - `POST /api/stripe/webhook` - Stripe webhook endpoint (handles payment events)
-
-## Docker Deployment
-
-```bash
-# Build and run with Docker Compose
-docker-compose up
-
-# This will start:
-# - NestJS API on port 3000
-# - PostgreSQL on port 5432
-# - Stripe CLI for webhook forwarding
-```
 
 ## Project Structure
 
